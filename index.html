@@ -280,3 +280,38 @@
 
         data.regression = {
           formula: `Slope = ${slope.toFixed(4)} | SD = ${sd.toFixed(4)} | Z-Score = ${zScore.toFixed(2)}\n${direction} = ${probPullback.toFixed(1)}%`,
+                    rows: [
+            { label: '+2.0 SD Upper Band', val: fairValue + 2 * sd, cls: 'res' },
+            { label: '+1.0 SD Upper Band', val: fairValue + sd, cls: 'res' },
+            { label: 'Linear Regression Fair Value', val: fairValue, cls: 'mid' },
+            { label: '-1.0 SD Lower Band', val: fairValue - sd, cls: 'sup' },
+            { label: '-2.0 SD Lower Band', val: fairValue - 2 * sd, cls: 'sup' }
+          ]
+        };
+      } else {
+        data.regression = {
+          formula: 'Enter at least 2 comma-separated prices.',
+          rows: []
+        };
+      }
+
+      render();
+    }
+
+    function render() {
+      const box = document.getElementById('output');
+      const current = data[currentTab];
+      if (!current) return;
+
+      let html = `<div class="formula-box">${current.formula}</div>`;
+      current.rows.forEach(r => {
+        html += `<div class="level-row"><span>${r.label}</span><span class="${r.cls}">${r.val.toFixed(2)}</span></div>`;
+      });
+      box.innerHTML = html;
+    }
+
+    window.onload = calculateAll;
+  </script>
+</body>
+</html>
+
