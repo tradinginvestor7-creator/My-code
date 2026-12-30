@@ -12,7 +12,9 @@
     .subtitle { font-size: 11px; color: #94a3b8; margin-bottom: 16px; }
     .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
     label { display: block; font-size: 11px; color: #94a3b8; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
-    select, textarea { width: 100%; background-color: #1e222d; border: 1px solid #333a4d; border-radius: 8px; padding: 10px; color: #ffffff; font-size: 13px; }
+    select, input, textarea { width: 100%; background-color: #1e222d; border: 1px solid #333a4d; border-radius: 8px; padding: 10px; color: #ffffff; font-size: 13px; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #38bdf8; }
+    .sync-box { margin-bottom: 10px; }
     .btn-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; margin-top: 10px; }
     .btn-live { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; font-weight: 600; border: none; border-radius: 8px; padding: 11px; font-size: 13.5px; cursor: pointer; }
     .btn-calc { background-color: #e2e8f0; color: #0f172a; font-weight: 600; border: none; border-radius: 8px; padding: 11px; font-size: 13.5px; cursor: pointer; }
@@ -59,6 +61,10 @@
           <option value="1d">1 Day (Last 20 Candles)</option>
         </select>
       </div>
+    </div>
+    <div class="sync-box">
+      <label>MT5 / Broker Live Price Sync (Optional — Leave blank for Raw Crypto/PAXG)</label>
+      <input type="number" id="mt5Price" step="any" placeholder="Enter MT5 price to auto-sync levels (e.g. 3504.50)" oninput="analyze()" />
     </div>
     <div>
       <label>Candle Close Series (Oldest → Latest)</label>
@@ -122,6 +128,8 @@
       return 1 - bt * betacf(b, a, 1 - x) / b;
     }
     function studentTwoTailedP(t, df) { return betai(0.5 * df, 0.5, df / (df + t * t)); }
+    let baseLatest = 0;
+
     async function fetchLive() {
       const symbol = document.getElementById('symbol').value;
       const interval = document.getElementById('interval').value;
@@ -134,7 +142,7 @@
         const klines = await res.json();
         const closes = klines.map(k => parseFloat(k[4]));
         document.getElementById('prices').value = closes.join(', ');
-        status.textContent = `Live updated: ${symbol} (${interval}) | Latest: ${closes[closes.length - 1]}`;
+        baseLatest = closes[closes.length - 1];
         analyze();
       } catch (err) {
         status.textContent = `Live fetch unavailable. Using manual prices below.`;
@@ -143,9 +151,25 @@
     }
 
     function analyze() {
-      const raw = document.getElementById('prices').value.split(',').map(v => parseFloat(v.trim())).filter(v => !isNaN(v));
-      if (raw.length < 4) return;
+      const rawInput = document.getElementById('prices').value.split(',').map(v => parseFloat(v.trim())).filter(v => !isNaN(v));
+      if (rawInput.length < 4) return;
+
+      const apiLast = rawInput[rawInput.length - 1];
+      const mt5Val = parseFloat(document.getElementById('mt5Price').value);
+      const isSynced = !isNaN(mt5Val) && mt5Val > 0;
+      const offset = isSynced ? (mt5Val - apiLast) : 0;
+      const raw = rawInput.map(v => v + offset);
+
       const n = raw.length, latest = raw[n - 1], dec = latest < 10 ? 4 : 2;
+      const symbol = document.getElementById('symbol').value;
+      const interval = document.getElementById('interval').value;
+      const status = document.getElementById('status');
+      if (isSynced) {
+        status.textContent = `MT5 Synced (${symbol} ${interval}): ${latest.toFixed(dec)} (Offset: ${offset >= 0 ? '+' : ''}${offset.toFixed(dec)})`;
+      } else {
+        status.textContent = `Raw Live (${symbol} ${interval}) | Latest: ${latest.toFixed(dec)}`;
+      }
+
       let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
       for (let i = 0; i < n; i++) { sumX += i; sumY += raw[i]; sumXY += i * raw[i]; sumXX += i * i; }
       const slope = (n * sumXY - sumX * sumY) / (n * sumXX - sumX * sumX);
@@ -247,13 +271,3 @@
       else if (v1 > 0 && accel > 0) { swingSignal = 'Bullish Acceleration (Strong Upswing)'; swingClass = 'bull'; }
       else if (v1 < 0 && accel < 0) { swingSignal = 'Bearish Acceleration (Strong Downswing)'; swingClass = 'bear'; }
 
-      document.getElementById('calculusOutput').innerHTML = `
-        <div class="sd-row"><span>Instant Velocity (dP/dt)</span><span class="${v1 >= 0 ? 'sup' : 'res'}">${v1 >= 0 ? '+' : ''}${v1.toFixed(dec)}</span></div>
-        <div class="sd-row"><span>Swing Acceleration (d²P/dt²)</span><span class="${accel >= 0 ? 'sup' : 'res'}">${accel >= 0 ? '+' : ''}${accel.toFixed(dec)}</span></div>
-        <div class="sd-row"><span>Jerk / Curvature (d³P/dt³)</span><span>${jerk >= 0 ? '+' : ''}${jerk.toFixed(dec)}</span></div>
-        <div class="sd-row"><span>Calculus Swing Signal</span><span class="${swingClass}">${swingSignal}</span></div>`;
-    }
-    window.onload = fetchLive;
-  </script>
-</body>
-</html>
