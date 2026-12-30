@@ -38,7 +38,7 @@
 <body>
   <div class="container">
     <h1>Quant Regression & Distribution Terminal</h1>
-    <div class="subtitle">±3 SD · Speed · Degree · Z-Score · Logistic · Student-t · Exponential · Swing Calculus</div>
+    <div class="subtitle">±3 SD · Overbought/Oversold · Bounce/Reversal · Speed · Degree · Student-t · Calculus</div>
     <div class="controls">
       <div>
         <label>Asset (Gold / Crypto)</label>
@@ -47,7 +47,7 @@
           <option value="BTCUSDT">BTC/USDT (Bitcoin)</option>
           <option value="ETHUSDT">ETH/USDT (Ethereum)</option>
           <option value="SOLUSDT">SOL/USDT (Solana)</option>
-          <option value="XRPUSDT">XRP/USDT (Ripple)</option>
+          <option value="ZECUSDT">ZEC/USDT (Zcash)</option>
         </select>
       </div>
       <div>
@@ -69,13 +69,20 @@
       <button class="btn-calc" onclick="analyze()">Calculate Only</button>
     </div>
     <div class="status" id="status">Ready.</div>
-    <div class="section-header">1. Linear Regression & ±3 SD Levels</div>
+
+    <div class="section-header">1. Actionable Reversal, Bounce & OB/OS Prices</div>
+    <div class="sd-card" id="zoneOutput"></div>
+
+    <div class="section-header">2. Linear Regression & ±3 SD Levels</div>
     <div class="sd-card" id="sdOutput"></div>
-    <div class="section-header">2. Speed, Degree, Z-Score & Regression Models</div>
+
+    <div class="section-header">3. Speed, Degree, Z-Score & Regression Models</div>
     <div class="metric-grid" id="metricsOutput"></div>
-    <div class="section-header">3. Student's t & Exponential Distributions</div>
+
+    <div class="section-header">4. Student's t & Exponential Distributions</div>
     <div class="metric-grid" id="distOutput"></div>
-    <div class="section-header">4. Swing Calculus (Velocity & Acceleration)</div>
+
+    <div class="section-header">5. Swing Calculus (Velocity & Acceleration)</div>
     <div class="sd-card" id="calculusOutput"></div>
   </div>
   <script>
@@ -144,6 +151,23 @@
       for (let i = 0; i < n; i++) sqErr += Math.pow(raw[i] - (intercept + slope * i), 2);
       const sd = Math.sqrt(sqErr / (n - 1));
 
+      // 1. Exact Overbought, Oversold, Mean Reversion, Bounce & Reversal Prices
+      const obPrice = fairValue + 1.5 * sd;
+      const revTopPrice = fairValue + 2.25 * sd;
+      const bouncePrice = fairValue - 1.5 * sd;
+      const revBottomPrice = fairValue - 2.25 * sd;
+      const osPrice = fairValue - 1.5 * sd;
+
+      const zoneRows = [
+        { label: 'Top Reversal Zone (Sell Rejection)', val: revTopPrice, cls: 'res' },
+        { label: 'Overbought Price Level (+1.5 SD)', val: obPrice, cls: 'res' },
+        { label: 'Mean Reversion Target Price (Fair Value)', val: fairValue, cls: 'mid' },
+        { label: 'Oversold Price Level (-1.5 SD)', val: osPrice, cls: 'sup' },
+        { label: 'Bounce / Bottom Reversal Price (-2.25 SD)', val: revBottomPrice, cls: 'sup' }
+      ];
+      document.getElementById('zoneOutput').innerHTML = zoneRows.map(r => `<div class="sd-row"><span>${r.label}</span><span class="${r.cls}">${r.val.toFixed(dec)}</span></div>`).join('');
+
+      // 2. ±3 SD Table
       const sdRows = [
         { label: '+3.0 SD — Extreme Upper Band', val: fairValue + 3 * sd, cls: 'res' },
         { label: '+2.0 SD — Upper Resistance Band', val: fairValue + 2 * sd, cls: 'res' },
@@ -155,6 +179,7 @@
       ];
       document.getElementById('sdOutput').innerHTML = sdRows.map(r => `<div class="sd-row"><span>${r.label}</span><span class="${r.cls}">${r.val.toFixed(dec)}</span></div>`).join('');
 
+      // 3. Metrics
       const speed = slope, pctSlope = (slope / fairValue) * 100;
       const degree = Math.atan(pctSlope * 10) * (180 / Math.PI);
       const zScore = sd > 0 ? (latest - fairValue) / sd : 0;
@@ -162,18 +187,17 @@
       const revDir = zScore > 0 ? 'Downward Pullback' : (zScore < 0 ? 'Upward Rebound' : 'Neutral');
       const gap = fairValue - latest;
       let mrState = 'Balanced (Near Mean)', mrClass = 'warn';
-      if (zScore >= 2.0) { mrState = 'Extreme Overbought (Revert Down)'; mrClass = 'bear'; }
-      else if (zScore >= 1.0) { mrState = 'Extended High (Watch Pullback)'; mrClass = 'bear'; }
-      else if (zScore <= -2.0) { mrState = 'Extreme Oversold (Revert Up)'; mrClass = 'bull'; }
-      else if (zScore <= -1.0) { mrState = 'Extended Low (Watch Bounce)'; mrClass = 'bull'; }
+      if (zScore >= 1.5) { mrState = 'Overbought Zone (Watch Reversal Down)'; mrClass = 'bear'; }
+      else if (zScore <= -1.5) { mrState = 'Oversold Zone (Watch Bounce Up)'; mrClass = 'bull'; }
 
       document.getElementById('metricsOutput').innerHTML = `
         <div class="metric-box"><div class="metric-title">Speed (Velocity / Candle)</div><div class="metric-val ${speed >= 0 ? 'bull' : 'bear'}">${speed >= 0 ? '+' : ''}${speed.toFixed(dec)}</div><div class="metric-sub">${pctSlope >= 0 ? '+' : ''}${pctSlope.toFixed(3)}% per bar</div></div>
         <div class="metric-box"><div class="metric-title">Trend Angle (Degree)</div><div class="metric-val">${degree.toFixed(1)}°</div><div class="metric-sub">${Math.abs(degree) > 35 ? 'Steep Momentum' : 'Steady / Flat Angle'}</div></div>
         <div class="metric-box"><div class="metric-title">Z-Score (Deviation)</div><div class="metric-val">${zScore >= 0 ? '+' : ''}${zScore.toFixed(2)} σ</div><div class="metric-sub">Current: ${latest.toFixed(dec)}</div></div>
         <div class="metric-box"><div class="metric-title">Logistic Reversal Prob</div><div class="metric-val">${logisticProb.toFixed(1)}%</div><div class="metric-sub">${revDir}</div></div>
-        <div class="metric-box full"><div class="metric-title">Mean Reversion Status & Target Gap</div><div class="metric-val ${mrClass}">${mrState}</div><div class="metric-sub">Distance to Fair Value: ${gap >= 0 ? '+' : ''}${gap.toFixed(dec)} pts</div></div>`;
+        <div class="metric-box full"><div class="metric-title">Mean Reversion Status & Target Gap</div><div class="metric-val ${mrClass}">${mrState}</div><div class="metric-sub">Target Price: ${fairValue.toFixed(dec)} (${gap >= 0 ? '+' : ''}${gap.toFixed(dec)} pts)</div></div>`;
 
+      // 4. Student's t & Exponential
       const df = Math.max(2, n - 2);
       const twoTailP = studentTwoTailedP(Math.abs(zScore), df);
       const tConfidence = (1 - twoTailP) * 100;
@@ -191,6 +215,7 @@
         <div class="metric-box"><div class="metric-title">Student's t-Dist (df=${df})</div><div class="metric-val ${twoTailP < 0.1 ? 'warn' : ''}">${tConfidence.toFixed(1)}% Tail</div><div class="metric-sub">${tailRiskLabel}</div></div>
         <div class="metric-box"><div class="metric-title">Exponential Shock Prob</div><div class="metric-val ${expShockPct > 80 ? 'bear' : 'bull'}">${expShockPct.toFixed(1)}%</div><div class="metric-sub">λ=${lambda.toFixed(3)} | ${expState}</div></div>`;
 
+      // 5. Swing Calculus
       const v1 = raw[n - 1] - raw[n - 2], v0 = raw[n - 2] - raw[n - 3], vPrev = raw[n - 3] - raw[n - 4];
       const accel = v1 - v0, jerk = (v1 - v0) - (v0 - vPrev);
       let swingSignal = 'Trend Continuation', swingClass = 'warn';
