@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XAU/USD & Crypto Daily/Intraday Pinpoint Calculator</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+    body {
+      background-color: #121212;
+      color: #e5e5e5;
+      margin: 0;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 540px;
+      background-color: #181818;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      padding: 20px;
+    }
+    h1 { font-size: 20px; margin: 0 0 4px; color: #ffffff; }
+    .subtitle { font-size: 12px; color: #888; margin-bottom: 18px; }
+    .section-title {
+      font-size: 11px;
+      letter-spacing: 1px;
+      color: #888;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      margin-top: 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .input-group label {
+      display: block;
+      font-size: 12px;
+      color: #aaa;
+      margin-bottom: 4px;
+    }
+    .input-group input, .input-group textarea {
+      width: 100%;
+      background-color: #222222;
+      border: 1px solid #333;
+      border-radius: 8px;
+      padding: 10px;
+      color: #fff;
+      font-size: 14px;
+    }
+    .input-group input:focus, .input-group textarea:focus {
+      outline: none;
+      border-color: #f59e0b;
+    }
+    .full-width { grid-column: span 2; }
+    .btn {
+      width: 100%;
+      background-color: #e5e5e5;
+      color: #111;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 14px;
+      cursor: pointer;
+      margin-top: 16px;
+      transition: 0.2s;
+    }
+    .btn:hover { background-color: #ffffff; }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 18px;
+      margin-bottom: 14px;
+    }
+    .tab {
+      background-color: #222;
+      color: #aaa;
+      border: 1px solid #333;
+      padding: 7px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .tab.active {
+      background-color: #f5f5f5;
+      color: #111;
+      font-weight: 600;
+    }
+    .card {
+      background-color: #1e1e1e;
+      border: 1px solid #2d2d2d;
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .formula-box {
+      background-color: #141414;
+      border: 1px solid #292929;
+      border-radius: 8px;
+      padding: 10px;
+      font-family: monospace;
+      font-size: 11.5px;
+      color: #9ca3af;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+    .level-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 4px;
+      border-bottom: 1px solid #292929;
+      font-size: 13px;
+    }
+    .level-row:last-child { border-bottom: none; }
+    .res { color: #f87171; font-weight: 600; }
+    .sup { color: #34d399; font-weight: 600; }
+    .mid { color: #fbbf24; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Daily & Intraday Pinpoint Calculator</h1>
+    <div class="subtitle">Camarilla · Classic Pivot · Fibonacci · ATR · Regression & SD Levels</div>
+
+    <div class="section-title">Session / Previous OHLC + Current Price</div>
+    <div class="grid">
+      <div class="input-group">
+        <label>High (Session / Prev)</label>
+        <input type="number" id="high" step="0.01" value="3568.66" />
+      </div>
+      <div class="input-group">
+        <label>Low (Session / Prev)</label>
+        <input type="number" id="low" step="0.01" value="3531.48" />
+      </div>
+      <div class="input-group">
+        <label>Close / Current Price</label>
+        <input type="number" id="close" step="0.01" value="3567.34" />
+      </div>
+      <div class="input-group">
+        <label>Today's Open</label>
+        <input type="number" id="open" step="0.01" value="3542.93" />
+      </div>
+      <div class="input-group">
+        <label>14-Period ATR (Optional)</label>
+        <input type="number" id="atr" step="0.01" placeholder="Leave blank for True Range" />
+      </div>
+      <div class="input-group">
+        <label>Regression Prices (Comma Separated)</label>
+        <input type="text" id="series" value="3542.93, 3538.50, 3531.48, 3536.42, 3541.93, 3549.58, 3554.55, 3559.61, 3561.86, 3567.34" />
+      </div>
+    </div>
+
+    <button class="btn" onclick="calculateAll()">Calculate Pinpoint Levels →</button>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('camarilla', this)">Camarilla</button>
+      <button class="tab" onclick="switchTab('classic', this)">Classic Pivot</button>
+      <button class="tab" onclick="switchTab('fibonacci', this)">Fibonacci</button>
+      <button class="tab" onclick="switchTab('atr', this)">ATR Projection</button>
+      <button class="tab" onclick="switchTab('regression', this)">Regression & SD</button>
+    </div>
+
+    <div class="card" id="output"></div>
+  </div>
+
+  <script>
+    let currentTab = 'camarilla';
+    let data = {};
+
+    function switchTab(tab, el) {
+      currentTab = tab;
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      render();
+    }
+
+    function calculateAll() {
+      const H = parseFloat(document.getElementById('high').value) || 0;
+      const L = parseFloat(document.getElementById('low').value) || 0;
+      const C = parseFloat(document.getElementById('close').value) || 0;
+      const O = parseFloat(document.getElementById('open').value) || 0;
+      const atrInput = parseFloat(document.getElementById('atr').value);
+      const R = H - L;
+      const ATR = !isNaN(atrInput) && atrInput > 0 ? atrInput : R;
+
+      // Camarilla
+      data.camarilla = {
+        formula: `Range = High - Low = ${R.toFixed(4)}\nH4 = Close + Range * 0.5500\nH3 = Close + Range * 0.2750\nL3 = Close - Range * 0.2750\nL4 = Close - Range * 0.5500`,
+        rows: [
+          { label: 'H4 — Breakout High', val: C + R * 0.55, cls: 'res' },
+          { label: 'H3 — Resistance (Reversal Zone)', val: C + R * 0.275, cls: 'res' },
+          { label: 'H2', val: C + R * 0.1833, cls: 'res' },
+          { label: 'H1', val: C + R * 0.0917, cls: 'res' },
+          { label: 'L1', val: C - R * 0.0917, cls: 'sup' },
+          { label: 'L2', val: C - R * 0.1833, cls: 'sup' },
+          { label: 'L3 — Support (Reversal Zone)', val: C - R * 0.275, cls: 'sup' },
+          { label: 'L4 — Breakout Low', val: C - R * 0.55, cls: 'sup' }
+        ]
+      };
+
+      // Classic Pivot
+      const P = (H + L + C) / 3;
+      data.classic = {
+        formula: `Pivot (P) = (High + Low + Close) / 3 = ${P.toFixed(4)}`,
+        rows: [
+          { label: 'R3 — Extreme Resistance', val: H + 2 * (P - L), cls: 'res' },
+          { label: 'R2 — Resistance 2', val: P + (H - L), cls: 'res' },
+          { label: 'R1 — Resistance 1', val: 2 * P - L, cls: 'res' },
+          { label: 'Pivot Point (P)', val: P, cls: 'mid' },
+          { label: 'S1 — Support 1', val: 2 * P - H, cls: 'sup' },
+          { label: 'S2 — Support 2', val: P - (H - L), cls: 'sup' },
+          { label: 'S3 — Extreme Support', val: L - 2 * (H - P), cls: 'sup' }
+        ]
+      };
+
+      // Fibonacci
+      data.fibonacci = {
+        formula: `Pivot (P) = ${P.toFixed(4)} | Range = ${R.toFixed(4)}`,
+        rows: [
+          { label: 'R3 (100% Fib)', val: P + R * 1.000, cls: 'res' },
+          { label: 'R2 (61.8% Fib)', val: P + R * 0.618, cls: 'res' },
+          { label: 'R1 (38.2% Fib)', val: P + R * 0.382, cls: 'res' },
+          { label: 'Pivot (0%)', val: P, cls: 'mid' },
+          { label: 'S1 (38.2% Fib)', val: P - R * 0.382, cls: 'sup' },
+          { label: 'S2 (61.8% Fib)', val: P - R * 0.618, cls: 'sup' },
+          { label: 'S3 (100% Fib)', val: P - R * 1.000, cls: 'sup' }
+        ]
+      };
+
+      // ATR Projection
+      data.atr = {
+        formula: `Base = Today's Open (${O.toFixed(2)}) | ATR = ${ATR.toFixed(4)}`,
+        rows: [
+          { label: '+1.5 ATR Target', val: O + ATR * 1.5, cls: 'res' },
+          { label: '+1.0 ATR High Projection', val: O + ATR * 1.0, cls: 'res' },
+          { label: '+0.5 ATR Mid High', val: O + ATR * 0.5, cls: 'res' },
+          { label: "Today's Open", val: O, cls: 'mid' },
+          { label: '-0.5 ATR Mid Low', val: O - ATR * 0.5, cls: 'sup' },
+          { label: '-1.0 ATR Low Projection', val: O - ATR * 1.0, cls: 'sup' },
+          { label: '-1.5 ATR Target', val: O - ATR * 1.5, cls: 'sup' }
+        ]
+      };
+
+      // Linear & Logistic Regression + SD
+      const rawPrices = document.getElementById('series').value
+        .split(',')
+        .map(v => parseFloat(v.trim()))
+        .filter(v => !isNaN(v));
+
+      if (rawPrices.length >= 2) {
+        const n = rawPrices.length;
+        let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+        for (let i = 0; i < n; i++) {
+          sumX += i;
+          sumY += rawPrices[i];
+          sumXY += i * rawPrices[i];
+          sumXX += i * i;
+        }
+        const slope = (n * sumXY - sumX * sumY) / (n * sumXX - sumX * sumX);
+        const intercept = (sumY - slope * sumX) / n;
+        const fairValue = intercept + slope * (n - 1);
+
+        let sqErr = 0;
+        for (let i = 0; i < n; i++) {
+          const pred = intercept + slope * i;
+          sqErr += Math.pow(rawPrices[i] - pred, 2);
+        }
+        const sd = Math.sqrt(sqErr / (n - 1));
+        const latest = rawPrices[n - 1];
+        const zScore = sd > 0 ? (latest - fairValue) / sd : 0;
+
+        // Logistic Regression Mean-Reversion Probability
+        const probPullback = (1 / (1 + Math.exp(-1.5 * Math.abs(zScore)))) * 100;
+        const direction = zScore >= 0 ? 'Pullback Down Prob' : 'Rebound Up Prob';
+
+        data.regression = {
