@@ -270,4 +270,14 @@
       else if (v1 < 0 && accel > 0) { swingSignal = 'Bearish Deceleration (Potential Bottom)'; swingClass = 'bull'; }
       else if (v1 > 0 && accel > 0) { swingSignal = 'Bullish Acceleration (Strong Upswing)'; swingClass = 'bull'; }
       else if (v1 < 0 && accel < 0) { swingSignal = 'Bearish Acceleration (Strong Downswing)'; swingClass = 'bear'; }
+      document.getElementById('calculusOutput').innerHTML = `
+        <div class="sd-row"><span>Instant Velocity (dP/dt)</span><span class="${v1 >= 0 ? 'sup' : 'res'}">${v1 >= 0 ? '+' : ''}${v1.toFixed(dec)}</span></div>
+        <div class="sd-row"><span>Swing Acceleration (d²P/dt²)</span><span class="${accel >= 0 ? 'sup' : 'res'}">${accel >= 0 ? '+' : ''}${accel.toFixed(dec)}</span></div>
+        <div class="sd-row"><span>Jerk / Curvature (d³P/dt³)</span><span>${jerk >= 0 ? '+' : ''}${jerk.toFixed(dec)}</span></div>
+        <div class="sd-row"><span>Calculus Swing Signal</span><span class="${swingClass}">${swingSignal}</span></div>`;
+    }
+    window.onload = fetchLive;
+  </script>
+</body>
+</html>
 
