@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quant Regression, Distributions & Swing Calculus</title>
+  <title>Quant Regression, Gann Square & Swing Calculus</title>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
     body { background-color: #0e1015; color: #e2e8f0; margin: 0; padding: 14px; display: flex; justify-content: center; }
     .container { width: 100%; max-width: 560px; background-color: #161922; border: 1px solid #262b38; border-radius: 14px; padding: 18px; }
-    h1 { font-size: 18.5px; margin: 0 0 4px; color: #ffffff; }
+    h1 { font-size: 18px; margin: 0 0 4px; color: #ffffff; }
     .subtitle { font-size: 11px; color: #94a3b8; margin-bottom: 16px; }
     .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
     label { display: block; font-size: 11px; color: #94a3b8; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
@@ -37,8 +37,8 @@
 </head>
 <body>
   <div class="container">
-    <h1>Quant Regression & Distribution Terminal</h1>
-    <div class="subtitle">±3 SD · Overbought/Oversold · Bounce/Reversal · Speed · Degree · Student-t · Calculus</div>
+    <h1>Quant Regression & Gann Terminal</h1>
+    <div class="subtitle">±3 SD · Gann Square of 9 · OB/OS · Bounce/Reversal · Speed · Student-t · Calculus</div>
     <div class="controls">
       <div>
         <label>Asset (Gold / Crypto)</label>
@@ -73,16 +73,20 @@
     <div class="section-header">1. Actionable Reversal, Bounce & OB/OS Prices</div>
     <div class="sd-card" id="zoneOutput"></div>
 
-    <div class="section-header">2. Linear Regression & ±3 SD Levels</div>
+    <div class="section-header">2. W.D. Gann Swing & Square of 9 Levels</div>
+    <div class="metric-grid" id="gannGrid"></div>
+    <div class="sd-card" id="gannOutput" style="margin-top: 8px;"></div>
+
+    <div class="section-header">3. Linear Regression & ±3 SD Levels</div>
     <div class="sd-card" id="sdOutput"></div>
 
-    <div class="section-header">3. Speed, Degree, Z-Score & Regression Models</div>
+    <div class="section-header">4. Speed, Degree, Z-Score & Regression Models</div>
     <div class="metric-grid" id="metricsOutput"></div>
 
-    <div class="section-header">4. Student's t & Exponential Distributions</div>
+    <div class="section-header">5. Student's t & Exponential Distributions</div>
     <div class="metric-grid" id="distOutput"></div>
 
-    <div class="section-header">5. Swing Calculus (Velocity & Acceleration)</div>
+    <div class="section-header">6. Swing Calculus (Velocity & Acceleration)</div>
     <div class="sd-card" id="calculusOutput"></div>
   </div>
   <script>
@@ -151,23 +155,45 @@
       for (let i = 0; i < n; i++) sqErr += Math.pow(raw[i] - (intercept + slope * i), 2);
       const sd = Math.sqrt(sqErr / (n - 1));
 
-      // 1. Exact Overbought, Oversold, Mean Reversion, Bounce & Reversal Prices
-      const obPrice = fairValue + 1.5 * sd;
-      const revTopPrice = fairValue + 2.25 * sd;
-      const bouncePrice = fairValue - 1.5 * sd;
-      const revBottomPrice = fairValue - 2.25 * sd;
-      const osPrice = fairValue - 1.5 * sd;
-
       const zoneRows = [
-        { label: 'Top Reversal Zone (Sell Rejection)', val: revTopPrice, cls: 'res' },
-        { label: 'Overbought Price Level (+1.5 SD)', val: obPrice, cls: 'res' },
+        { label: 'Top Reversal Zone (Sell Rejection)', val: fairValue + 2.25 * sd, cls: 'res' },
+        { label: 'Overbought Price Level (+1.5 SD)', val: fairValue + 1.5 * sd, cls: 'res' },
         { label: 'Mean Reversion Target Price (Fair Value)', val: fairValue, cls: 'mid' },
-        { label: 'Oversold Price Level (-1.5 SD)', val: osPrice, cls: 'sup' },
-        { label: 'Bounce / Bottom Reversal Price (-2.25 SD)', val: revBottomPrice, cls: 'sup' }
+        { label: 'Oversold Price Level (-1.5 SD)', val: fairValue - 1.5 * sd, cls: 'sup' },
+        { label: 'Bounce / Bottom Reversal Price (-2.25 SD)', val: fairValue - 2.25 * sd, cls: 'sup' }
       ];
       document.getElementById('zoneOutput').innerHTML = zoneRows.map(r => `<div class="sd-row"><span>${r.label}</span><span class="${r.cls}">${r.val.toFixed(dec)}</span></div>`).join('');
 
-      // 2. ±3 SD Table
+      const root = Math.sqrt(latest);
+      const gannSwingHighRoot = root + 0.80;
+      const gannSwingLowRoot = Math.floor(root);
+      const gannSwingHighPrice = Math.pow(gannSwingHighRoot, 2);
+      const gannSwingLowPrice = Math.pow(gannSwingLowRoot, 2);
+
+      document.getElementById('gannGrid').innerHTML = `
+        <div class="metric-box">
+          <div class="metric-title">Gann Swing High (Root → Target)</div>
+          <div class="metric-val bull">${gannSwingHighRoot.toFixed(1)} → ${gannSwingHighPrice.toFixed(dec)}</div>
+          <div class="metric-sub">√Price (${root.toFixed(2)}) + 0.80</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-title">Gann Swing Low (Root → Target)</div>
+          <div class="metric-val bear">${gannSwingLowRoot} → ${gannSwingLowPrice.toFixed(dec)}</div>
+          <div class="metric-sub">Base Floor Square (${gannSwingLowRoot}²)</div>
+        </div>
+      `;
+
+      const gannRows = [
+        { label: 'Gann 360° Cycle Resistance (+2.00)', val: Math.pow(root + 2.0, 2), cls: 'res' },
+        { label: 'Gann 180° Major Resistance (+1.00)', val: Math.pow(root + 1.0, 2), cls: 'res' },
+        { label: 'Gann 90° Intraday Resistance (+0.50)', val: Math.pow(root + 0.5, 2), cls: 'res' },
+        { label: 'Current Price Square Root (√P)', val: root, cls: 'mid' },
+        { label: 'Gann 90° Intraday Support (-0.50)', val: Math.pow(Math.max(0, root - 0.5), 2), cls: 'sup' },
+        { label: 'Gann 180° Major Support (-1.00)', val: Math.pow(Math.max(0, root - 1.0), 2), cls: 'sup' },
+        { label: 'Gann 360° Cycle Support (-2.00)', val: Math.pow(Math.max(0, root - 2.0), 2), cls: 'sup' }
+      ];
+      document.getElementById('gannOutput').innerHTML = gannRows.map(r => `<div class="sd-row"><span>${r.label}</span><span class="${r.cls}">${r.val.toFixed(dec)}</span></div>`).join('');
+
       const sdRows = [
         { label: '+3.0 SD — Extreme Upper Band', val: fairValue + 3 * sd, cls: 'res' },
         { label: '+2.0 SD — Upper Resistance Band', val: fairValue + 2 * sd, cls: 'res' },
@@ -179,7 +205,6 @@
       ];
       document.getElementById('sdOutput').innerHTML = sdRows.map(r => `<div class="sd-row"><span>${r.label}</span><span class="${r.cls}">${r.val.toFixed(dec)}</span></div>`).join('');
 
-      // 3. Metrics
       const speed = slope, pctSlope = (slope / fairValue) * 100;
       const degree = Math.atan(pctSlope * 10) * (180 / Math.PI);
       const zScore = sd > 0 ? (latest - fairValue) / sd : 0;
@@ -197,7 +222,6 @@
         <div class="metric-box"><div class="metric-title">Logistic Reversal Prob</div><div class="metric-val">${logisticProb.toFixed(1)}%</div><div class="metric-sub">${revDir}</div></div>
         <div class="metric-box full"><div class="metric-title">Mean Reversion Status & Target Gap</div><div class="metric-val ${mrClass}">${mrState}</div><div class="metric-sub">Target Price: ${fairValue.toFixed(dec)} (${gap >= 0 ? '+' : ''}${gap.toFixed(dec)} pts)</div></div>`;
 
-      // 4. Student's t & Exponential
       const df = Math.max(2, n - 2);
       const twoTailP = studentTwoTailedP(Math.abs(zScore), df);
       const tConfidence = (1 - twoTailP) * 100;
@@ -215,7 +239,6 @@
         <div class="metric-box"><div class="metric-title">Student's t-Dist (df=${df})</div><div class="metric-val ${twoTailP < 0.1 ? 'warn' : ''}">${tConfidence.toFixed(1)}% Tail</div><div class="metric-sub">${tailRiskLabel}</div></div>
         <div class="metric-box"><div class="metric-title">Exponential Shock Prob</div><div class="metric-val ${expShockPct > 80 ? 'bear' : 'bull'}">${expShockPct.toFixed(1)}%</div><div class="metric-sub">λ=${lambda.toFixed(3)} | ${expState}</div></div>`;
 
-      // 5. Swing Calculus
       const v1 = raw[n - 1] - raw[n - 2], v0 = raw[n - 2] - raw[n - 3], vPrev = raw[n - 3] - raw[n - 4];
       const accel = v1 - v0, jerk = (v1 - v0) - (v0 - vPrev);
       let swingSignal = 'Trend Continuation', swingClass = 'warn';
