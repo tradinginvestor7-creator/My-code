@@ -108,6 +108,7 @@
       color: #9ca3af;
       margin-bottom: 12px;
       line-height: 1.5;
+      white-space: pre-wrap;
     }
     .level-row {
       display: flex;
@@ -274,8 +275,8 @@
         const latest = rawPrices[n - 1];
         const zScore = sd > 0 ? (latest - fairValue) / sd : 0;
 
-        // Logistic Regression Mean-Reversion Probability
         const probPullback = (1 / (1 + Math.exp(-1.5 * Math.abs(zScore)))) * 100;
         const direction = zScore >= 0 ? 'Pullback Down Prob' : 'Rebound Up Prob';
 
         data.regression = {
+          formula: `Slope = ${slope.toFixed(4)} | SD = ${sd.toFixed(4)} | Z-Score = ${zScore.toFixed(2)}\n${direction} = ${probPullback.toFixed(1)}%`,
