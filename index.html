@@ -3,315 +3,209 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>XAU/USD & Crypto Daily/Intraday Pinpoint Calculator</title>
+  <title>Quant Regression, Distributions & Swing Calculus</title>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
-    body {
-      background-color: #121212;
-      color: #e5e5e5;
-      margin: 0;
-      padding: 16px;
-      display: flex;
-      justify-content: center;
-    }
-    .container {
-      width: 100%;
-      max-width: 540px;
-      background-color: #181818;
-      border: 1px solid #2a2a2a;
-      border-radius: 12px;
-      padding: 20px;
-    }
-    h1 { font-size: 20px; margin: 0 0 4px; color: #ffffff; }
-    .subtitle { font-size: 12px; color: #888; margin-bottom: 18px; }
-    .section-title {
-      font-size: 11px;
-      letter-spacing: 1px;
-      color: #888;
-      text-transform: uppercase;
-      margin-bottom: 8px;
-      margin-top: 14px;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-    .input-group label {
-      display: block;
-      font-size: 12px;
-      color: #aaa;
-      margin-bottom: 4px;
-    }
-    .input-group input, .input-group textarea {
-      width: 100%;
-      background-color: #222222;
-      border: 1px solid #333;
-      border-radius: 8px;
-      padding: 10px;
-      color: #fff;
-      font-size: 14px;
-    }
-    .input-group input:focus, .input-group textarea:focus {
-      outline: none;
-      border-color: #f59e0b;
-    }
-    .full-width { grid-column: span 2; }
-    .btn {
-      width: 100%;
-      background-color: #e5e5e5;
-      color: #111;
-      font-weight: 600;
-      border: none;
-      border-radius: 8px;
-      padding: 12px;
-      font-size: 14px;
-      cursor: pointer;
-      margin-top: 16px;
-      transition: 0.2s;
-    }
-    .btn:hover { background-color: #ffffff; }
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 18px;
-      margin-bottom: 14px;
-    }
-    .tab {
-      background-color: #222;
-      color: #aaa;
-      border: 1px solid #333;
-      padding: 7px 12px;
-      border-radius: 20px;
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .tab.active {
-      background-color: #f5f5f5;
-      color: #111;
-      font-weight: 600;
-    }
-    .card {
-      background-color: #1e1e1e;
-      border: 1px solid #2d2d2d;
-      border-radius: 10px;
-      padding: 14px;
-    }
-    .formula-box {
-      background-color: #141414;
-      border: 1px solid #292929;
-      border-radius: 8px;
-      padding: 10px;
-      font-family: monospace;
-      font-size: 11.5px;
-      color: #9ca3af;
-      margin-bottom: 12px;
-      line-height: 1.5;
-      white-space: pre-wrap;
-    }
-    .level-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 8px 4px;
-      border-bottom: 1px solid #292929;
-      font-size: 13px;
-    }
-    .level-row:last-child { border-bottom: none; }
+    body { background-color: #0e1015; color: #e2e8f0; margin: 0; padding: 14px; display: flex; justify-content: center; }
+    .container { width: 100%; max-width: 560px; background-color: #161922; border: 1px solid #262b38; border-radius: 14px; padding: 18px; }
+    h1 { font-size: 18.5px; margin: 0 0 4px; color: #ffffff; }
+    .subtitle { font-size: 11px; color: #94a3b8; margin-bottom: 16px; }
+    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    label { display: block; font-size: 11px; color: #94a3b8; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+    select, textarea { width: 100%; background-color: #1e222d; border: 1px solid #333a4d; border-radius: 8px; padding: 10px; color: #ffffff; font-size: 13px; }
+    .btn-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; margin-top: 10px; }
+    .btn-live { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; font-weight: 600; border: none; border-radius: 8px; padding: 11px; font-size: 13.5px; cursor: pointer; }
+    .btn-calc { background-color: #e2e8f0; color: #0f172a; font-weight: 600; border: none; border-radius: 8px; padding: 11px; font-size: 13.5px; cursor: pointer; }
+    .status { font-size: 11.5px; color: #38bdf8; margin-top: 8px; min-height: 16px; }
+    .section-header { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 1px; margin: 16px 0 8px; border-bottom: 1px solid #262b38; padding-bottom: 4px; }
+    .metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .metric-box { background-color: #1c202b; border: 1px solid #293040; border-radius: 8px; padding: 10px; }
+    .metric-box.full { grid-column: span 2; }
+    .metric-title { font-size: 11px; color: #94a3b8; }
+    .metric-val { font-size: 14.5px; font-weight: 700; margin-top: 3px; color: #f8fafc; }
+    .metric-sub { font-size: 10.5px; color: #64748b; margin-top: 2px; }
+    .sd-card { background-color: #1c202b; border: 1px solid #293040; border-radius: 10px; padding: 10px 12px; }
+    .sd-row { display: flex; justify-content: space-between; padding: 7px 2px; border-bottom: 1px solid #262b38; font-size: 13px; }
+    .sd-row:last-child { border-bottom: none; }
     .res { color: #f87171; font-weight: 600; }
     .sup { color: #34d399; font-weight: 600; }
-    .mid { color: #fbbf24; font-weight: 600; }
+    .mid { color: #fbbf24; font-weight: 700; }
+    .bull { color: #34d399; }
+    .bear { color: #f87171; }
+    .warn { color: #fbbf24; }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>Daily & Intraday Pinpoint Calculator</h1>
-    <div class="subtitle">Camarilla · Classic Pivot · Fibonacci · ATR · Regression & SD Levels</div>
-
-    <div class="section-title">Session / Previous OHLC + Current Price</div>
-    <div class="grid">
-      <div class="input-group">
-        <label>High (Session / Prev)</label>
-        <input type="number" id="high" step="0.01" value="3568.66" />
+    <h1>Quant Regression & Distribution Terminal</h1>
+    <div class="subtitle">±3 SD · Speed · Degree · Z-Score · Logistic · Student-t · Exponential · Swing Calculus</div>
+    <div class="controls">
+      <div>
+        <label>Asset (Gold / Crypto)</label>
+        <select id="symbol">
+          <option value="PAXGUSDT">XAU/USD (Gold Live)</option>
+          <option value="BTCUSDT">BTC/USDT (Bitcoin)</option>
+          <option value="ETHUSDT">ETH/USDT (Ethereum)</option>
+          <option value="SOLUSDT">SOL/USDT (Solana)</option>
+          <option value="XRPUSDT">XRP/USDT (Ripple)</option>
+        </select>
       </div>
-      <div class="input-group">
-        <label>Low (Session / Prev)</label>
-        <input type="number" id="low" step="0.01" value="3531.48" />
-      </div>
-      <div class="input-group">
-        <label>Close / Current Price</label>
-        <input type="number" id="close" step="0.01" value="3567.34" />
-      </div>
-      <div class="input-group">
-        <label>Today's Open</label>
-        <input type="number" id="open" step="0.01" value="3542.93" />
-      </div>
-      <div class="input-group">
-        <label>14-Period ATR (Optional)</label>
-        <input type="number" id="atr" step="0.01" placeholder="Leave blank for True Range" />
-      </div>
-      <div class="input-group">
-        <label>Regression Prices (Comma Separated)</label>
-        <input type="text" id="series" value="3542.93, 3538.50, 3531.48, 3536.42, 3541.93, 3549.58, 3554.55, 3559.61, 3561.86, 3567.34" />
+      <div>
+        <label>Timeframe & Candles</label>
+        <select id="interval">
+          <option value="15m">15 Min (Last 20 Candles)</option>
+          <option value="1h" selected>1 Hour (Last 20 Candles)</option>
+          <option value="4h">4 Hour (Last 20 Candles)</option>
+          <option value="1d">1 Day (Last 20 Candles)</option>
+        </select>
       </div>
     </div>
-
-    <button class="btn" onclick="calculateAll()">Calculate Pinpoint Levels →</button>
-
-    <div class="tabs">
-      <button class="tab active" onclick="switchTab('camarilla', this)">Camarilla</button>
-      <button class="tab" onclick="switchTab('classic', this)">Classic Pivot</button>
-      <button class="tab" onclick="switchTab('fibonacci', this)">Fibonacci</button>
-      <button class="tab" onclick="switchTab('atr', this)">ATR Projection</button>
-      <button class="tab" onclick="switchTab('regression', this)">Regression & SD</button>
+    <div>
+      <label>Candle Close Series (Oldest → Latest)</label>
+      <textarea id="prices" rows="2">3531.48, 3534.10, 3536.42, 3538.90, 3541.93, 3544.20, 3547.80, 3549.58, 3552.10, 3554.55, 3557.20, 3559.61, 3561.86, 3564.10, 3567.34</textarea>
     </div>
-
-    <div class="card" id="output"></div>
+    <div class="btn-row">
+      <button class="btn-live" onclick="fetchLive()">⚡ Fetch Live Market Data</button>
+      <button class="btn-calc" onclick="analyze()">Calculate Only</button>
+    </div>
+    <div class="status" id="status">Ready.</div>
+    <div class="section-header">1. Linear Regression & ±3 SD Levels</div>
+    <div class="sd-card" id="sdOutput"></div>
+    <div class="section-header">2. Speed, Degree, Z-Score & Regression Models</div>
+    <div class="metric-grid" id="metricsOutput"></div>
+    <div class="section-header">3. Student's t & Exponential Distributions</div>
+    <div class="metric-grid" id="distOutput"></div>
+    <div class="section-header">4. Swing Calculus (Velocity & Acceleration)</div>
+    <div class="sd-card" id="calculusOutput"></div>
   </div>
-
   <script>
-    let currentTab = 'camarilla';
-    let data = {};
-
-    function switchTab(tab, el) {
-      currentTab = tab;
-      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-      el.classList.add('active');
-      render();
+    function logGamma(z) {
+      const c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5];
+      let x = z, y = z, tmp = x + 5.5;
+      tmp -= (x + 0.5) * Math.log(tmp);
+      let ser = 1.000000000190015;
+      for (let j = 0; j < 6; j++) ser += c[j] / ++y;
+      return -tmp + Math.log(2.5066282746310005 * ser / x);
     }
-
-    function calculateAll() {
-      const H = parseFloat(document.getElementById('high').value) || 0;
-      const L = parseFloat(document.getElementById('low').value) || 0;
-      const C = parseFloat(document.getElementById('close').value) || 0;
-      const O = parseFloat(document.getElementById('open').value) || 0;
-      const atrInput = parseFloat(document.getElementById('atr').value);
-      const R = H - L;
-      const ATR = !isNaN(atrInput) && atrInput > 0 ? atrInput : R;
-
-      // Camarilla
-      data.camarilla = {
-        formula: `Range = High - Low = ${R.toFixed(4)}\nH4 = Close + Range * 0.5500\nH3 = Close + Range * 0.2750\nL3 = Close - Range * 0.2750\nL4 = Close - Range * 0.5500`,
-        rows: [
-          { label: 'H4 — Breakout High', val: C + R * 0.55, cls: 'res' },
-          { label: 'H3 — Resistance (Reversal Zone)', val: C + R * 0.275, cls: 'res' },
-          { label: 'H2', val: C + R * 0.1833, cls: 'res' },
-          { label: 'H1', val: C + R * 0.0917, cls: 'res' },
-          { label: 'L1', val: C - R * 0.0917, cls: 'sup' },
-          { label: 'L2', val: C - R * 0.1833, cls: 'sup' },
-          { label: 'L3 — Support (Reversal Zone)', val: C - R * 0.275, cls: 'sup' },
-          { label: 'L4 — Breakout Low', val: C - R * 0.55, cls: 'sup' }
-        ]
-      };
-
-      // Classic Pivot
-      const P = (H + L + C) / 3;
-      data.classic = {
-        formula: `Pivot (P) = (High + Low + Close) / 3 = ${P.toFixed(4)}`,
-        rows: [
-          { label: 'R3 — Extreme Resistance', val: H + 2 * (P - L), cls: 'res' },
-          { label: 'R2 — Resistance 2', val: P + (H - L), cls: 'res' },
-          { label: 'R1 — Resistance 1', val: 2 * P - L, cls: 'res' },
-          { label: 'Pivot Point (P)', val: P, cls: 'mid' },
-          { label: 'S1 — Support 1', val: 2 * P - H, cls: 'sup' },
-          { label: 'S2 — Support 2', val: P - (H - L), cls: 'sup' },
-          { label: 'S3 — Extreme Support', val: L - 2 * (H - P), cls: 'sup' }
-        ]
-      };
-
-      // Fibonacci
-      data.fibonacci = {
-        formula: `Pivot (P) = ${P.toFixed(4)} | Range = ${R.toFixed(4)}`,
-        rows: [
-          { label: 'R3 (100% Fib)', val: P + R * 1.000, cls: 'res' },
-          { label: 'R2 (61.8% Fib)', val: P + R * 0.618, cls: 'res' },
-          { label: 'R1 (38.2% Fib)', val: P + R * 0.382, cls: 'res' },
-          { label: 'Pivot (0%)', val: P, cls: 'mid' },
-          { label: 'S1 (38.2% Fib)', val: P - R * 0.382, cls: 'sup' },
-          { label: 'S2 (61.8% Fib)', val: P - R * 0.618, cls: 'sup' },
-          { label: 'S3 (100% Fib)', val: P - R * 1.000, cls: 'sup' }
-        ]
-      };
-
-      // ATR Projection
-      data.atr = {
-        formula: `Base = Today's Open (${O.toFixed(2)}) | ATR = ${ATR.toFixed(4)}`,
-        rows: [
-          { label: '+1.5 ATR Target', val: O + ATR * 1.5, cls: 'res' },
-          { label: '+1.0 ATR High Projection', val: O + ATR * 1.0, cls: 'res' },
-          { label: '+0.5 ATR Mid High', val: O + ATR * 0.5, cls: 'res' },
-          { label: "Today's Open", val: O, cls: 'mid' },
-          { label: '-0.5 ATR Mid Low', val: O - ATR * 0.5, cls: 'sup' },
-          { label: '-1.0 ATR Low Projection', val: O - ATR * 1.0, cls: 'sup' },
-          { label: '-1.5 ATR Target', val: O - ATR * 1.5, cls: 'sup' }
-        ]
-      };
-
-      // Linear & Logistic Regression + SD
-      const rawPrices = document.getElementById('series').value
-        .split(',')
-        .map(v => parseFloat(v.trim()))
-        .filter(v => !isNaN(v));
-
-      if (rawPrices.length >= 2) {
-        const n = rawPrices.length;
-        let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
-        for (let i = 0; i < n; i++) {
-          sumX += i;
-          sumY += rawPrices[i];
-          sumXY += i * rawPrices[i];
-          sumXX += i * i;
-        }
-        const slope = (n * sumXY - sumX * sumY) / (n * sumXX - sumX * sumX);
-        const intercept = (sumY - slope * sumX) / n;
-        const fairValue = intercept + slope * (n - 1);
-
-        let sqErr = 0;
-        for (let i = 0; i < n; i++) {
-          const pred = intercept + slope * i;
-          sqErr += Math.pow(rawPrices[i] - pred, 2);
-        }
-        const sd = Math.sqrt(sqErr / (n - 1));
-        const latest = rawPrices[n - 1];
-        const zScore = sd > 0 ? (latest - fairValue) / sd : 0;
-
-        const probPullback = (1 / (1 + Math.exp(-1.5 * Math.abs(zScore)))) * 100;
-        const direction = zScore >= 0 ? 'Pullback Down Prob' : 'Rebound Up Prob';
-
-        data.regression = {
-          formula: `Slope = ${slope.toFixed(4)} | SD = ${sd.toFixed(4)} | Z-Score = ${zScore.toFixed(2)}\n${direction} = ${probPullback.toFixed(1)}%`,
-                    rows: [
-            { label: '+2.0 SD Upper Band', val: fairValue + 2 * sd, cls: 'res' },
-            { label: '+1.0 SD Upper Band', val: fairValue + sd, cls: 'res' },
-            { label: 'Linear Regression Fair Value', val: fairValue, cls: 'mid' },
-            { label: '-1.0 SD Lower Band', val: fairValue - sd, cls: 'sup' },
-            { label: '-2.0 SD Lower Band', val: fairValue - 2 * sd, cls: 'sup' }
-          ]
-        };
-      } else {
-        data.regression = {
-          formula: 'Enter at least 2 comma-separated prices.',
-          rows: []
-        };
+    function betacf(a, b, x) {
+      const MAXIT = 100, EPS = 3e-7, FPMIN = 1e-30;
+      let qab = a + b, qap = a + 1, qam = a - 1, c = 1, d = 1 - qab * x / qap;
+      if (Math.abs(d) < FPMIN) d = FPMIN; d = 1 / d; let h = d;
+      for (let m = 1; m <= MAXIT; m++) {
+        let m2 = 2 * m, aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+        d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+        c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+        d = 1 / d; h *= d * c;
+        aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+        d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+        c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+        d = 1 / d; let del = d * c; h *= del;
+        if (Math.abs(del - 1) < EPS) break;
       }
-
-      render();
+      return h;
+    }
+    function betai(a, b, x) {
+      if (x <= 0) return 0; if (x >= 1) return 1;
+      let bt = Math.exp(logGamma(a + b) - logGamma(a) - logGamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+      if (x < (a + 1) / (a + b + 2)) return bt * betacf(a, b, x) / a;
+      return 1 - bt * betacf(b, a, 1 - x) / b;
+    }
+    function studentTwoTailedP(t, df) { return betai(0.5 * df, 0.5, df / (df + t * t)); }
+    async function fetchLive() {
+      const symbol = document.getElementById('symbol').value;
+      const interval = document.getElementById('interval').value;
+      const status = document.getElementById('status');
+      status.textContent = `Fetching live ${symbol} (${interval}) data...`;
+      try {
+        const apiBase = 'https://binance.vision';
+        const res = await fetch(`${apiBase}?symbol=${symbol}&interval=${interval}&limit=20`);
+        if (!res.ok) throw new Error('API error');
+        const klines = await res.json();
+        const closes = klines.map(k => parseFloat(k[4]));
+        document.getElementById('prices').value = closes.join(', ');
+        status.textContent = `Live updated: ${symbol} (${interval}) | Latest: ${closes[closes.length - 1]}`;
+        analyze();
+      } catch (err) {
+        status.textContent = `Live fetch unavailable. Using manual prices below.`;
+        analyze();
+      }
     }
 
-    function render() {
-      const box = document.getElementById('output');
-      const current = data[currentTab];
-      if (!current) return;
+    function analyze() {
+      const raw = document.getElementById('prices').value.split(',').map(v => parseFloat(v.trim())).filter(v => !isNaN(v));
+      if (raw.length < 4) return;
+      const n = raw.length, latest = raw[n - 1], dec = latest < 10 ? 4 : 2;
+      let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+      for (let i = 0; i < n; i++) { sumX += i; sumY += raw[i]; sumXY += i * raw[i]; sumXX += i * i; }
+      const slope = (n * sumXY - sumX * sumY) / (n * sumXX - sumX * sumX);
+      const intercept = (sumY - slope * sumX) / n;
+      const fairValue = intercept + slope * (n - 1);
+      let sqErr = 0;
+      for (let i = 0; i < n; i++) sqErr += Math.pow(raw[i] - (intercept + slope * i), 2);
+      const sd = Math.sqrt(sqErr / (n - 1));
 
-      let html = `<div class="formula-box">${current.formula}</div>`;
-      current.rows.forEach(r => {
-        html += `<div class="level-row"><span>${r.label}</span><span class="${r.cls}">${r.val.toFixed(2)}</span></div>`;
-      });
-      box.innerHTML = html;
+      const sdRows = [
+        { label: '+3.0 SD — Extreme Upper Band', val: fairValue + 3 * sd, cls: 'res' },
+        { label: '+2.0 SD — Upper Resistance Band', val: fairValue + 2 * sd, cls: 'res' },
+        { label: '+1.0 SD — Mild Upper Band', val: fairValue + sd, cls: 'res' },
+        { label: 'Linear Regression Fair Value (0 SD)', val: fairValue, cls: 'mid' },
+        { label: '-1.0 SD — Mild Lower Band', val: fairValue - sd, cls: 'sup' },
+        { label: '-2.0 SD — Lower Support Band', val: fairValue - 2 * sd, cls: 'sup' },
+        { label: '-3.0 SD — Extreme Lower Band', val: fairValue - 3 * sd, cls: 'sup' }
+      ];
+      document.getElementById('sdOutput').innerHTML = sdRows.map(r => `<div class="sd-row"><span>${r.label}</span><span class="${r.cls}">${r.val.toFixed(dec)}</span></div>`).join('');
+
+      const speed = slope, pctSlope = (slope / fairValue) * 100;
+      const degree = Math.atan(pctSlope * 10) * (180 / Math.PI);
+      const zScore = sd > 0 ? (latest - fairValue) / sd : 0;
+      const logisticProb = (1 / (1 + Math.exp(-1.45 * Math.abs(zScore)))) * 100;
+      const revDir = zScore > 0 ? 'Downward Pullback' : (zScore < 0 ? 'Upward Rebound' : 'Neutral');
+      const gap = fairValue - latest;
+      let mrState = 'Balanced (Near Mean)', mrClass = 'warn';
+      if (zScore >= 2.0) { mrState = 'Extreme Overbought (Revert Down)'; mrClass = 'bear'; }
+      else if (zScore >= 1.0) { mrState = 'Extended High (Watch Pullback)'; mrClass = 'bear'; }
+      else if (zScore <= -2.0) { mrState = 'Extreme Oversold (Revert Up)'; mrClass = 'bull'; }
+      else if (zScore <= -1.0) { mrState = 'Extended Low (Watch Bounce)'; mrClass = 'bull'; }
+
+      document.getElementById('metricsOutput').innerHTML = `
+        <div class="metric-box"><div class="metric-title">Speed (Velocity / Candle)</div><div class="metric-val ${speed >= 0 ? 'bull' : 'bear'}">${speed >= 0 ? '+' : ''}${speed.toFixed(dec)}</div><div class="metric-sub">${pctSlope >= 0 ? '+' : ''}${pctSlope.toFixed(3)}% per bar</div></div>
+        <div class="metric-box"><div class="metric-title">Trend Angle (Degree)</div><div class="metric-val">${degree.toFixed(1)}°</div><div class="metric-sub">${Math.abs(degree) > 35 ? 'Steep Momentum' : 'Steady / Flat Angle'}</div></div>
+        <div class="metric-box"><div class="metric-title">Z-Score (Deviation)</div><div class="metric-val">${zScore >= 0 ? '+' : ''}${zScore.toFixed(2)} σ</div><div class="metric-sub">Current: ${latest.toFixed(dec)}</div></div>
+        <div class="metric-box"><div class="metric-title">Logistic Reversal Prob</div><div class="metric-val">${logisticProb.toFixed(1)}%</div><div class="metric-sub">${revDir}</div></div>
+        <div class="metric-box full"><div class="metric-title">Mean Reversion Status & Target Gap</div><div class="metric-val ${mrClass}">${mrState}</div><div class="metric-sub">Distance to Fair Value: ${gap >= 0 ? '+' : ''}${gap.toFixed(dec)} pts</div></div>`;
+
+      const df = Math.max(2, n - 2);
+      const twoTailP = studentTwoTailedP(Math.abs(zScore), df);
+      const tConfidence = (1 - twoTailP) * 100;
+      const tailRiskLabel = twoTailP < 0.05 ? 'Extreme Fat-Tail Spike (<5%)' : (twoTailP < 0.15 ? 'Elevated Tail Stretch' : 'Normal Zone');
+
+      let absChanges = [];
+      for (let i = 1; i < n; i++) absChanges.push(Math.abs(raw[i] - raw[i - 1]));
+      const meanMove = absChanges.reduce((a, b) => a + b, 0) / absChanges.length;
+      const lambda = meanMove > 0 ? 1 / meanMove : 0;
+      const latestMove = absChanges[absChanges.length - 1];
+      const expShockPct = (1 - Math.exp(-lambda * latestMove)) * 100;
+      const expState = expShockPct > 85 ? 'Volatility Shock (Exhaustion)' : (expShockPct > 60 ? 'Active Expansion' : 'Calm / Low Impulse');
+
+      document.getElementById('distOutput').innerHTML = `
+        <div class="metric-box"><div class="metric-title">Student's t-Dist (df=${df})</div><div class="metric-val ${twoTailP < 0.1 ? 'warn' : ''}">${tConfidence.toFixed(1)}% Tail</div><div class="metric-sub">${tailRiskLabel}</div></div>
+        <div class="metric-box"><div class="metric-title">Exponential Shock Prob</div><div class="metric-val ${expShockPct > 80 ? 'bear' : 'bull'}">${expShockPct.toFixed(1)}%</div><div class="metric-sub">λ=${lambda.toFixed(3)} | ${expState}</div></div>`;
+
+      const v1 = raw[n - 1] - raw[n - 2], v0 = raw[n - 2] - raw[n - 3], vPrev = raw[n - 3] - raw[n - 4];
+      const accel = v1 - v0, jerk = (v1 - v0) - (v0 - vPrev);
+      let swingSignal = 'Trend Continuation', swingClass = 'warn';
+      if (v1 > 0 && accel < 0) { swingSignal = 'Bullish Deceleration (Potential Top)'; swingClass = 'bear'; }
+      else if (v1 < 0 && accel > 0) { swingSignal = 'Bearish Deceleration (Potential Bottom)'; swingClass = 'bull'; }
+      else if (v1 > 0 && accel > 0) { swingSignal = 'Bullish Acceleration (Strong Upswing)'; swingClass = 'bull'; }
+      else if (v1 < 0 && accel < 0) { swingSignal = 'Bearish Acceleration (Strong Downswing)'; swingClass = 'bear'; }
+
+      document.getElementById('calculusOutput').innerHTML = `
+        <div class="sd-row"><span>Instant Velocity (dP/dt)</span><span class="${v1 >= 0 ? 'sup' : 'res'}">${v1 >= 0 ? '+' : ''}${v1.toFixed(dec)}</span></div>
+        <div class="sd-row"><span>Swing Acceleration (d²P/dt²)</span><span class="${accel >= 0 ? 'sup' : 'res'}">${accel >= 0 ? '+' : ''}${accel.toFixed(dec)}</span></div>
+        <div class="sd-row"><span>Jerk / Curvature (d³P/dt³)</span><span>${jerk >= 0 ? '+' : ''}${jerk.toFixed(dec)}</span></div>
+        <div class="sd-row"><span>Calculus Swing Signal</span><span class="${swingClass}">${swingSignal}</span></div>`;
     }
-
-    window.onload = calculateAll;
+    window.onload = fetchLive;
   </script>
 </body>
 </html>
-
